@@ -1,9 +1,12 @@
 #include "GameObject.h"
+#include <iostream>
 
 GameObject::GameObject(Transform transform, std::vector<Component*> components) {
 	this->worldTransform = transform;
 	this->components = components;
-	UpdateComponentsTransform();
+	for (int i = 0; i < components.size(); i++) {
+		attachComponent(components[i]);
+	}
 }
 
 
@@ -13,6 +16,7 @@ std::vector<Component*> GameObject::getComponents() {
 
 void GameObject::attachComponent(Component* component) {
 	components.push_back(component);//TODO - need to make sure not already got a parent
+	component->SetParent(this);
 	UpdateComponentTransform(component);
 }
 

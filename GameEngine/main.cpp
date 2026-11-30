@@ -6,20 +6,24 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 
+#include "GameObject.h"
 #include "Model.h"
 #include "Camera.h"
-#include "GameObject.h"
+#include "PlayerMovement.h"
 
 //callbacks
 void frameBufferSizeCallback(GLFWwindow* window, int width, int height);
 
 //temp helper functions
-void processInput(GLFWwindow* window);
+void processInput(GLFWwindow* window, float deltaTime);
 
 //window settings
 unsigned int SCR_WIDTH;
 unsigned int SCR_HEIGHT;
 bool fullscreen = false;
+
+//temp for testing
+PlayerMovement playerMovement;
 
 int main() {
 	//glfw intialise
@@ -62,6 +66,9 @@ int main() {
 	//render setup
 	glEnable(GL_DEPTH_TEST);
 
+	//timing
+	float currentTime = glfwGetTime();
+
 	//testing
 	Shader defaultShader = Shader("Shaders/DefaultShader.vs", "Shaders/DefaultShader.fs");
 
@@ -75,14 +82,19 @@ int main() {
 
 	Transform startTransform = Transform(glm::vec3(-7.0f, 3.0f, 3.0f), glm::vec3(0.0f, -25.0f, -20.0f));
 	Camera camera = Camera();
+	playerMovement = PlayerMovement();
 	components = std::vector<Component*>();
 	components.push_back(&camera);
+	components.push_back(&playerMovement);
 	GameObject player = GameObject(startTransform, components);
 	objects.push_back(player);
 
 	//Loop
 	while (!glfwWindowShouldClose(window)) {
-		processInput(window);
+		float deltaTime = glfwGetTime() - currentTime;
+		currentTime = glfwGetTime();
+
+		processInput(window, deltaTime);
 
 		glClearColor(0.51f, 0.81f, 0.88f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -116,10 +128,22 @@ int main() {
 	return 0;
 }
 
-void processInput(GLFWwindow* window)
+void processInput(GLFWwindow* window, float deltaTime)
 {
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
 		glfwSetWindowShouldClose(window, true);
+	}
+	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+		playerMovement.MoveInput(FORWARD, deltaTime);
+	}
+	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
+		playerMovement.MoveInput(BACKWARD, deltaTime);
+	}
+	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
+		playerMovement.MoveInput(RIGHT, deltaTime);
+	}
+	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
+		playerMovement.MoveInput(LEFT, deltaTime);
 	}
 }
 

@@ -35,5 +35,11 @@ public:
 	void SetParentTransform(Transform parentTransform) override;
 
 	void UpdateCameraVectors();
+
+	glm::vec3 GetForwardVector();
+
+	glm::vec3 GetRightVector();
+	
+	glm::vec3 GetUpVector();
 };
 #endif
