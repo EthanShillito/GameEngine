@@ -2,6 +2,7 @@
 #define model_h
 #include "Mesh.h"
 #include "utils.h"
+#include "Component.h"
 
 #include <iostream>
 
@@ -9,7 +10,7 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
-class Model
+class Model : public Component
 {
 private:
 	std::vector<Mesh> meshes;

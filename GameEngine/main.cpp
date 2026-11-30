@@ -65,15 +65,20 @@ int main() {
 	//testing
 	Shader defaultShader = Shader("Shaders/DefaultShader.vs", "Shaders/DefaultShader.fs");
 
-	std::vector<Model> models;
-	models.push_back(Model("Meshes/Box/box.obj"));
+	std::vector<GameObject> objects;
+
+	std::vector<Component*> components;
+	Model boxModel = Model("Meshes/Box/box.obj");
+	components.push_back(&boxModel);
+	GameObject box = GameObject(Transform(), components);
+	objects.push_back(box);
 
 	Transform startTransform = Transform(glm::vec3(-7.0f, 3.0f, 3.0f), glm::vec3(0.0f, -25.0f, -20.0f));
-	//Camera camera = Camera(Transform(glm::vec3(-7.0f, 3.0f, 3.0f), glm::vec3(0.0f, -25.0f, -20.0f)));
 	Camera camera = Camera();
-	std::vector<Component*> components = std::vector<Component*>();
+	components = std::vector<Component*>();
 	components.push_back(&camera);
 	GameObject player = GameObject(startTransform, components);
+	objects.push_back(player);
 
 	//Loop
 	while (!glfwWindowShouldClose(window)) {
@@ -93,8 +98,14 @@ int main() {
 		defaultShader.setMat4("view", view);
 		defaultShader.setMat4("projection", projection);
 
-		for (int i = 0; i < models.size(); i++) {
-			models[i].Draw(defaultShader);
+		for (int i = 0; i < objects.size(); i++) {
+			std::vector<Component*> objectComponents = objects[i].getComponents();
+			for (int j = 0; j < objectComponents.size(); j++) {
+				Model* model = dynamic_cast<Model*>(objectComponents[j]);
+				if (model) {
+					model->Draw(defaultShader);
+				}
+			}
 		}
 
 		glfwSwapBuffers(window);
